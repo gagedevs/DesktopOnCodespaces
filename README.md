@@ -9,6 +9,7 @@ bugs or incomplete features.
 - A GitHub Codespace (or another Linux environment with Docker available)
 - Enough disk space to build the desktop image; the image installs a desktop
   environment and can take several minutes to build
+- Github Codespaces will warn you that disk space is running low. This is fine. 
 
 ## Install and open the desktop
 
