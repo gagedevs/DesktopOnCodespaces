@@ -1,37 +1,71 @@
 # DesktopOnCodespaces (Beta)
-## PLEASE NOTE: THIS WAS MADE BY [**Mollomm1**](https://git.mollomm1.dev/Mollomm1/DesktopOnCodespaces)! THIS REPOSITORY WILL NOT BE UPDATED, PLEASE FORK YOUR OWN FOR UPDATES!
-[**See Screenshots**](https://git.mollomm1.dev/Mollomm1/DesktopOnCodespaces/src/branch/main/screenshots.md)
 
-> ⚠️ This project is currently a work in progress and is still unfinished. While I'm actively working on it and making progress, there may still be bugs and incomplete features. ⚠️
+DesktopOnCodespaces runs a Linux desktop in a Docker container and lets you
+access it from your browser. This project is a work in progress and may have
+bugs or incomplete features.
 
-> it also works on [gitpod](https://gitpod.io/workspaces)
+## Requirements
 
-# Supported Stuff
+- A GitHub Codespace (or another Linux environment with Docker available)
+- Enough disk space to build the desktop image; the image installs a desktop
+  environment and can take several minutes to build
 
-* 1080p 60fps
+## Install and open the desktop
 
-* Sound
+In a new Codespace terminal, clone the repository and run the installer:
 
-* Windows apps (wine)
-
-* Browsering (Brave and Firefox included!)
-
-* Home Persistance (You keep your files!)
-
-# Use
-
-it's very simple to install, there is a pseudo-graphical installer.
-
-first start a new codespace https://github.com/codespaces/new
-to install just copy and paste this command in your codespace terminal
-```
-curl -O https://git.mollomm1.dev/Mollomm1/DesktopOnCodespaces/raw/branch/main/install.sh
-chmod +x install.sh
+```bash
+git clone https://github.com/MrGuy987/DesktopOnCodespaces.git
+cd DesktopOnCodespaces
 ./install.sh
 ```
-for dev branch (unstable)
+
+The installer opens a menu to select a desktop environment and optional apps,
+then builds the Docker image and starts the container. When it finishes:
+
+1. Open the **Ports** tab in VS Code.
+2. Find port **3000** and open it in your browser. If it is not listed, forward
+   port 3000 manually.
+
+The desktop is served over HTTP on port 3000. Keep the port private unless you
+intend to share access to the desktop.
+
+### Start it again
+
+After the container has been installed, start it from the Codespace terminal
+with:
+
+```bash
+docker start DesktopOnCodespaces
 ```
-curl -O https://git.mollomm1.dev/Mollomm1/DesktopOnCodespaces/raw/branch/dev/install-dev.sh
-chmod +x install-dev.sh
-./install-dev.sh
+
+Then open or refresh port 3000 in the **Ports** tab. To stop the desktop:
+
+```bash
+docker stop DesktopOnCodespaces
 ```
+
+To inspect startup or runtime problems:
+
+```bash
+docker logs --tail 100 DesktopOnCodespaces
+```
+
+## How it works
+
+1. The Python installer saves the selected desktop environment and apps in
+   `options.json`.
+2. Docker builds the image from the `Dockerfile`. The build installs the
+   selected desktop and apps into the image.
+3. The installer starts a container named `DesktopOnCodespaces` and publishes
+   container port 3000 as port 3000 in the Codespace.
+4. The LinuxServer KasmVNC base image provides the browser-based desktop.
+   Docker mounts a `Save` directory next to the repository into `/config` in
+   the container, so configuration and files stored there persist when the
+   container is recreated.
+
+The container is configured to restart automatically when Docker restarts.
+The installed programs are part of the image; changing the installer
+selections requires rebuilding the image and recreating the container.
+
+For development, the unstable installer is in [`install-dev.sh`](./install-dev.sh).
